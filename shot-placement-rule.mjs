@@ -1,0 +1,24 @@
+// 版式/位置规则验证：先 `python3 -m http.server 8776`，再 node 本文件。
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { chromium } = require('/Users/zhangzhengao/Documents/Agentwan/WanGoPlatform/node_modules/.pnpm/playwright@1.62.1/node_modules/playwright');
+const browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+page.on('dialog', d => d.accept());
+const log = async label => console.log(label, JSON.stringify(await page.evaluate(() => ({ inComposer: Boolean(document.querySelector('#adviser-chat-form .fg-up')), inBubble: Boolean(document.querySelector('.chat-messages .fg-up')), section: document.querySelectorAll('.fg-up-section').length, tiles: document.querySelectorAll('.fg-up-tile').length, modes: document.querySelectorAll('.fg-up-mode').length, dropzones: document.querySelectorAll('.fg-up-dropzone').length }))));
+await page.goto('http://127.0.0.1:8776/#scenarios', { waitUntil: 'load' });
+await page.waitForSelector('[data-action="scenario-run"]', { timeout: 15000 });
+await page.locator('.scenario-row', { hasText: '多材料（自动收起' }).locator('[data-action="scenario-run"]').click();
+await page.waitForSelector('.fg-up', { timeout: 40000 }); await page.waitForTimeout(400);
+await log('多材料·空态:');
+await page.locator('.fg-up').scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
+await page.screenshot({ path: '/Users/zhangzhengao/Documents/Agentwan/designs/2026-12-07-huiqi-prep-v2.6/design-specs/field-review-1207/21-多材料-空态（分组版贴输入框）.png' });
+await page.goto('http://127.0.0.1:8776/#scenarios', { waitUntil: 'load' });
+await page.waitForSelector('[data-action="scenario-run"]', { timeout: 15000 });
+await page.locator('.scenario-row', { hasText: '字段核对（抽屉里分组核对）' }).locator('[data-action="scenario-run"]').click();
+await page.waitForSelector('.fg-up', { timeout: 40000 }); await page.waitForTimeout(400);
+await log('单材料·空态:');
+await page.locator('#adviser-chat-form input[data-source-generate]').first().setInputFiles([{ name: 'a.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('x') }]);
+await page.waitForSelector('#match-drawer .field-review', { timeout: 15000 }); await page.locator('#match-drawer .match-drawer-close').click(); await page.waitForTimeout(400);
+await log('单材料·核对中:');
+await browser.close();
