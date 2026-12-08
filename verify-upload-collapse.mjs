@@ -11,7 +11,7 @@ const text = s => page.$eval(s, n => n.textContent.replace(/\s+/g,' ').trim());
 await page.goto('http://127.0.0.1:8776/#scenarios', { waitUntil: 'load' });
 await page.waitForSelector('[data-action="scenario-run"]', { timeout: 15000 });
 await page.locator('.scenario-row', { hasText: '字段核对（抽屉里分组核对）' }).locator('[data-action="scenario-run"]').click();
-await page.waitForSelector('.fg-up-card.is-required .fg-up-mode', { timeout: 40000 });
+await page.waitForSelector('.fg-up.is-simple .fg-up-card.is-required input[data-source-upload]', { timeout: 40000 });
 const card = page.locator('.fg-up-card.is-required');
 ok('未传：默认展开（待上传 ⌃）', await card.getAttribute('class') !== null && !(await card.getAttribute('class')).includes('is-collapsed') && (await text('.fg-up-card.is-required .fg-up-fold')).includes('待上传'));
 // 读不出文字：PDF
@@ -22,7 +22,7 @@ await page.locator('.fg-up-section').scrollIntoViewIfNeeded(); await page.waitFo
 await page.screenshot({ path: OUT + '14-读不出文字.png' });
 // 删掉文件卡 → 回到待上传（展开）
 await page.locator('.fg-up-card.is-required .fg-up-file-remove').click(); await page.waitForTimeout(400);
-ok('删除后回到待上传且展开', await page.locator('.fg-up-card.is-required .fg-up-dropzone').count() === 1 && !(await card.getAttribute('class')).includes('is-collapsed'));
+ok('删除后回到空态简版且展开', await page.locator('.fg-up.is-simple').count() === 1 && await page.locator('.fg-up-card.is-required .fg-up-tile').count() === 2 && !(await card.getAttribute('class')).includes('is-collapsed'));
 // 传能读的 txt → 已上传，自动收起
 await card.locator('input[data-source-upload]').setInputFiles({ name: '场景表.txt', mimeType: 'text/plain', buffer: Buffer.from('场景名称：测试\n申报单位：测试企业\n') });
 await page.waitForSelector('.fg-up-card.is-required .fg-up-file', { timeout: 15000, state: 'attached' }); await page.waitForTimeout(400);

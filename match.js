@@ -2066,7 +2066,7 @@
   }
   /* 一份材料一块：必填 / 选填标签 + 材料名 + ⓘ（悬停看要求）+ 右上角 ×（收起）；说明；上传区。
      必填材料两个入口并排：上传这份材料 / 上传多个文件 AI 自动提取、整理；选填材料一排 80×80 的缩略图或上传按钮。 */
-  function uploadCard(task, item, index = -1) {
+  function uploadCard(task, item, index = -1, simple = false) {
     const E = esc, sid = item.sourceId || item.id, label = item.label;
     const attrs = `data-task="${E(task.id)}" data-source="${E(sid)}"`;
     const spec = uploadSpec(sid), media = Boolean(spec?.media), uploadOnly = media || Boolean(spec?.uploadOnly);
@@ -2121,6 +2121,13 @@
       body = thumb
         ? `<div class="fg-up-row"><figure class="fg-up-thumb"><img src="${esc(thumb.url)}" alt="${esc(thumb.name)}，已打码"><button type="button" class="fg-up-thumb-remove" data-action="material-delete" ${attrs} aria-label="删除${esc(thumb.name)}" title="删除">${icon('close')}</button></figure></div>`
         : uploadFile(task, item, source, attrs, '', '');
+    } else if (simple) {
+      // 89-10637（2026-12-08 用户口径）：什么都没传时的简版——必填材料两个 80×80 上传按钮并排（上传这份 / 上传多个文件 AI 提取），选填一排按钮；无区块、分组、单选。
+      const tile = (inputAttrs, extra = '') => `<label class="fg-up-tile${extra ? ` ${extra}` : ''}"><input type="file" ${inputAttrs} accept="${accept}"><span class="fg-up-plus" aria-hidden="true">${icon('plus')}</span><span class="fg-up-tile-text">上传</span></label>`;
+      const entry = (title, tipText, inner) => `<div class="fg-up-entry"><p class="fg-up-entry-title"><span>${title}</span>${infoTip(tipText)}</p>${inner}</div>`;
+      body = required
+        ? `<div class="fg-up-entries">${entry(`上传${E(label)}`, media ? UPLOAD_TIPS.media : UPLOAD_TIPS.upload, tile(`data-source-upload ${attrs} aria-label="上传${E(label)}"`))}${uploadOnly ? entry('上传多个文件AI自动识别', UPLOAD_TIPS.bulk, tile(`multiple data-bulk-upload ${attrs} aria-label="一次上传多个文件，自动对应到材料"`)) : entry('上传多个文件AI自动提取、整理', UPLOAD_TIPS.generate, tile(`multiple data-source-generate ${attrs} aria-label="批量选择零散资料，AI 生成${E(label)}"`))}</div>`
+        : `<div class="fg-up-row">${tile(`data-source-upload ${attrs} aria-label="上传${E(label)}"`)}</div>`;
     } else body = `${modes}${idleBody}`;
     return `<article class="fg-up-card${required ? ' is-required' : ' is-optional'}${collapsed ? ' is-collapsed' : ''}" data-source="${E(sid)}" data-status="${state === 'ready' ? 'ready' : 'missing'}" data-mode="${required ? mode : 'upload'}">${head}<div class="fg-up-body">${source?.type === 'generated' ? `<p class="fg-up-note">由 ${fieldReviewFor(task.id, sid)?.files?.length || '多'} 份企业资料组稿生成</p>` : spec?.note ? `<p class="fg-up-note">${E(spec.note)}</p>` : ''}${body}</div></article>`;
   }
@@ -2132,9 +2139,13 @@
     // 一次传多个文件时没对上材料的文件：让用户选分别是哪一项（和办理指引的核对卡共用 check-assign）。
     const assign = waiting.length ? `<div class="check-assign fg-up-assign"><p>这 ${waiting.length} 个文件没对上材料，选一下分别是哪一项：</p>${waiting.map((file, index) => `<label class="check-assign-row"><span title="${esc(file.name)}">${esc(file.name)}</span><select data-assign-file="${index}" aria-label="${esc(file.name)}是哪项材料"><option value="">选一项</option>${ctx.materials.map(item => `<option value="${esc(item.sourceId || item.id)}">${esc(item.label)}</option>`).join('')}<option value="__none">不属于清单，不用上传</option></select></label>`).join('')}<div class="fg-up-assign-actions"><button type="button" class="button button-primary" data-action="check-assign" data-task="${id}">确定</button></div></div>` : '';
     const done = items => items.filter(item => task.sources.some(source => source.id === (item.sourceId || item.id) && source.provided)).length;
-    const ready = done(ctx.required), readyAll = ready + done(ctx.optional), all = ctx.required.length + ctx.optional.length;
+    const ready = done(ctx.required);
+    // 什么都没传（没有已上传的、也没有核对中的）→ 89-10637 简版；否则区块/分组版。
+    const touched = item => task.sources.some(source => source.id === (item.sourceId || item.id) && source.provided) || Boolean(fieldReviewFor(task.id, item.sourceId || item.id));
+    const simple = ![...ctx.required, ...ctx.optional].some(touched);
     const group = (key, title, items, meta) => items.length ? `<section class="fg-up-group${collapsedUploads.has(`${task.id}:${key}`) ? ' is-collapsed' : ''}" data-group="${key}"><header class="fg-up-group-head"><h4>${title}（${items.length} 项）</h4><span class="fg-up-group-meta">${meta}</span><button type="button" class="fg-up-group-fold" data-action="upload-group-fold" data-task="${id}" data-group="${key}" data-label="${title}" aria-expanded="${!collapsedUploads.has(`${task.id}:${key}`)}" aria-label="展开或收起${title}">${icon('chevron')}</button></header><div class="fg-up-group-body">${items.map((item, index) => uploadCard(task, item, key === 'required' ? index : -1)).join('')}</div></section>` : '';
-    return `<div class="fg-up" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}<section class="fg-up-section" aria-label="整理申报材料"><header class="fg-up-section-head"><div><h3>整理申报材料</h3><p>按清单逐项准备材料，已上传内容会自动保存</p></div><span class="fg-up-section-progress">${readyAll}/${all} 项已完成</span></header>${group('required', '项目申报材料', ctx.required, ready < ctx.required.length ? `必填 ${ctx.required.length - ready} 项未完成` : '已完成')}${group('optional', '补充材料', ctx.optional, `${done(ctx.optional)}/${ctx.optional.length} 完成`)}</section></div>`;
+    if (simple) return `<div class="fg-up is-simple" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}${ctx.required.map((item, index) => uploadCard(task, item, index, true)).join('')}${ctx.optional.map(item => uploadCard(task, item, -1, true)).join('')}</div>`;
+    return `<div class="fg-up" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}<section class="fg-up-section" aria-label="整理申报材料"><header class="fg-up-section-head"><div><h3>整理申报材料</h3><p>按清单逐项准备材料，已上传内容会自动保存</p></div><span class="fg-up-section-progress">必填 ${ready}/${ctx.required.length} 项已完成</span></header>${group('required', '项目申报材料', ctx.required, ready < ctx.required.length ? `必填 ${ctx.required.length - ready} 项未完成` : '已完成')}${group('optional', '补充材料', ctx.optional, `${done(ctx.optional)}/${ctx.optional.length} 完成`)}</section></div>`;
   }
 
   /* ---------- 首页和入口页：填完名称建项目 ----------

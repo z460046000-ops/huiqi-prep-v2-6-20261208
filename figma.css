@@ -907,3 +907,6 @@ body.in-project .fg-up-card .fr-lead-acts .fr-open .icon{width:14px;height:14px}
 body.in-project .fg-up-file-download{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;margin:0;padding:0;border:0;border-radius:6px;background:none;color:#666;cursor:pointer}
 body.in-project .fg-up-file-download:hover{background:#f2f2f2;color:var(--fg-blue)}
 body.in-project .fg-up-file-download .icon{width:16px;height:16px}
+/* 空态简版（89-10637）：材料块无边框、无内边距，直接是标签行 + 两个并排的灰色入口 */
+body.in-project .fg-up.is-simple .fg-up-card{padding:0;border:0;border-radius:0}
+body.in-project .fg-up.is-simple .fg-up-body{margin-top:8px;gap:12px}

@@ -22,20 +22,19 @@ try {
     Object.assign(apply.dataset, { action: 'match-apply', task: task.id, policy: policyId }); document.body.append(apply); apply.click(); apply.remove();
     return task.id;
   }, { name: COMPANY, policyId: POLICY });
-  await page.waitForSelector('.fg-up-card.is-required .fg-up-mode', { timeout: 15000 });
+  await page.waitForSelector('.fg-up.is-simple .fg-up-card.is-required input[data-source-generate]', { timeout: 15000 });
   const files = [
     { name: '博锐传感_企业基本情况登记表.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('企业名称 常州博锐传感技术股份有限公司\n') },
     { name: '博锐传感_近三年经济效益和经营情况.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('营收\n') },
     { name: '营业执照副本.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') },
     { name: '营业执照副本扫描件.png', mimeType: 'image/png', buffer: Buffer.from('png') },
   ];
-  check('待上传：必填卡有「我有完整材料 / 我的材料比较零散」单选 + 大拖拽区，右上角「待上传 ⌃」', await page.locator('.fg-up-card.is-required .fg-up-mode').count() === 2 && await page.locator('.fg-up-card.is-required .fg-up-dropzone').count() === 1 && (await text('.fg-up-card.is-required .fg-up-fold')).includes('待上传') && await page.locator('.fg-up-card.is-required input[data-source-upload]').count() === 1);
-  await shot('00a-材料块-待上传.png');
-  await page.locator('.fg-up-card.is-required .fg-up-mode[data-mode="scattered"]').click();
-  check('切到「零散」：拖拽区变成批量上传入口', await page.locator('.fg-up-card.is-required input[data-source-generate]').count() === 1 && (await page.locator('.fg-up-card.is-required .fg-up-mode[data-mode="scattered"]').getAttribute('aria-pressed')) === 'true');
+  check('空态（89-10637 简版）：无区块/分组/单选，必填卡两个 80×80 上传按钮并排', await page.locator('.fg-up.is-simple').count() === 1 && await page.locator('.fg-up-section').count() === 0 && await page.locator('.fg-up-card.is-required .fg-up-tile').count() === 2 && await page.locator('.fg-up-card.is-required .fg-up-mode').count() === 0 && (await text('.fg-up-card.is-required .fg-up-fold')).includes('待上传'));
+  await shot('00a-空态简版.png');
   await page.locator('input[data-source-generate]').first().setInputFiles(files);
   await page.waitForSelector('#match-drawer .field-review', { timeout: 15000 });
   check('批量上传后抽屉打开，进入字段核对', await page.locator('#match-drawer .field-review').count() === 1);
+  check('有了核对中的材料 → 面板切到区块/分组版，区块头只数必填', await page.locator('.fg-up-section').count() === 1 && (await text('.fg-up-section-progress')) === '必填 0/1 项已完成');
   check('抽屉顶部一行汇总句（浅蓝底，≤ 44 高）', (await text('#match-drawer .fg-cmp-stat')).includes('待你处理 7 项') && (await text('#match-drawer .fg-cmp-stat')).includes('内容有冲突 3') && (await page.$eval('#match-drawer .fg-cmp-stat', n => n.getBoundingClientRect().height)) <= 44, await text('#match-drawer .fg-cmp-stat'));
   check('五个分组都在，顺序 = 冲突 / 需人工 / 待核实 / 待补充 / 已填', JSON.stringify(await page.$$eval('#match-drawer .field-group', ns => ns.map(n => n.dataset.group))) === JSON.stringify(['conflict', 'manual_only', 'low_confidence', 'missing', 'filled']));
   check('默认：冲突、需人工展开；待核实、待补充、已填折叠', JSON.stringify(await page.$$eval('#match-drawer .field-group', ns => ns.map(n => n.dataset.open))) === JSON.stringify(['true', 'true', 'false', 'false', 'false']));
