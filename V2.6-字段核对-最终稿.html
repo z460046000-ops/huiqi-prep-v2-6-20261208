@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>惠企政策平台 V2.6 · 申报材料字段核对（抽屉）</title>
+<style>
+:root{--blue:#1665ff;--ink:#181818;--label:#8c8c8c;--muted:#999;--line:#efefef;--bg:#f2f2f2;--green:#1aa35b;--red:#f53f3f;--orange:#ff8a00;--r:8px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/22px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+h1,h2,h3,h4,p{margin:0}
+.icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid #c9d6f5;border-top-color:var(--blue);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- 页面壳（示意） ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%}
+.side{background:#fff;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;margin-bottom:18px}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--blue);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none}
+.side a.on{background:#e8f0ff;color:var(--blue)}
+.side small{display:block;margin:18px 12px 6px;color:var(--label)}
+.side .recent{background:#f7f7f7}
+.main{display:flex;flex-direction:column;min-width:0}
+.task{background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.task h1{font-size:16px;font-weight:600}
+.steps{display:flex;gap:28px;color:var(--label);font-size:13px}
+.steps b{color:var(--ink);font-weight:500}.steps .on b{color:var(--blue)}
+.steps span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.steps .done span::before{background:var(--green)}
+.chat{flex:1;overflow:auto;padding:28px 36px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;max-width:980px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#c9d6f5,#e8f0ff);display:grid;place-items:center;color:var(--blue);font-weight:600}
+.who{font-size:12px;color:var(--label);margin-bottom:6px}
+.bubble{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.bubble .lead{color:var(--ink);margin-bottom:14px}
+.bubble .lead b{color:var(--blue)}
+.progress{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px}
+.progress i{flex:1;height:6px;border-radius:3px;background:#ececec;overflow:hidden}
+.progress i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--blue)}
+.mat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;background:#fff}
+.mat.is-required{border-color:#ffd6cf}
+.mat-head{display:flex;align-items:center;gap:8px}
+.tag{padding:0 6px;border-radius:4px;font-size:12px;line-height:20px;background:#ffece8;color:var(--red)}
+.tag.opt{background:#f2f2f2;color:var(--label)}
+.mat-head h4{font-size:14px;font-weight:600}
+.mat-head .src{color:var(--label);font-size:13px}
+.mat-head .head-acts{margin-left:auto;display:flex;gap:14px}
+.mat-head .head-acts .txt{font-size:13px}
+.mat-note{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--label);font-size:12px;margin:4px 0 10px}
+.lead-acts{display:inline-flex;align-items:center;gap:12px;flex:none}
+.regen{display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:104px;padding:0 14px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;font-size:14px;line-height:22px;color:var(--ink)}
+.lead-acts .btn.sm{display:inline-flex;align-items:center;justify-content:center;height:32px;min-height:32px;min-width:104px;padding:0 14px;font-size:14px}
+.regen:hover{border-color:var(--blue);color:var(--blue)}
+.mat-idle{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:grid;place-items:center;gap:4px;height:84px;border:1px dashed #cfcfcf;border-radius:8px;background:#f7f7f7;color:var(--ink);font-size:12px}
+.tile b{font-size:18px;font-weight:400;color:var(--label);line-height:20px}
+.tile:hover{border-color:var(--blue);color:var(--blue)}
+.mat-review{display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:#f7f7f7}
+.mat-review .lead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:20px;color:var(--ink)}
+.mat-review .lead b.r{color:var(--red)}
+.notice b.o{color:var(--orange);font-weight:600}
+.mat-review .lead b.g{color:var(--green)}
+.mat-review .acts{display:flex;align-items:center;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border:0;border-radius:6px;background:var(--blue);color:#fff;font-size:13px}
+.btn.sec{background:#f2f2f2;color:var(--ink)}
+.btn.sm{height:30px;padding:0 12px}
+.txt{border:0;background:none;padding:0;color:var(--blue);font-size:13px}
+.mat-file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.mat-file small{display:block;color:var(--label);font-size:12px;line-height:16px}
+.mat-file .del{margin-left:auto;color:var(--red)}
+.mat-busy{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.mat-busy small{display:block;color:var(--label)}
+
+/* ---------- 抽屉 ---------- */
+.drawer{position:fixed;inset:0;z-index:10;display:flex;justify-content:flex-end}
+.scrim{position:absolute;inset:0;background:rgba(25,37,44,.28);border:0}
+.panel{position:relative;display:flex;flex-direction:column;width:min(760px,100%);height:100%;background:#fff;border-radius:16px 0 0 16px;box-shadow:-12px 0 40px rgba(0,0,0,.14)}
+.panel.anim{animation:in .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes in{from{transform:translateX(32px);opacity:.5}to{transform:none;opacity:1}}
+.panel>header{display:flex;align-items:center;gap:12px;height:56px;min-height:56px;padding:0 24px;border-bottom:1px solid var(--line)}
+.panel>header h2{font-size:16px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--label);white-space:nowrap}
+.x{margin-left:auto;width:24px;height:24px;border:0;border-radius:6px;background:none;color:#666;display:grid;place-items:center}
+.x:hover{background:#f2f2f2;color:var(--ink)}
+.body{flex:1;overflow:auto;padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.block{border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:none}
+.block h3{font-size:14px;font-weight:600;margin-bottom:6px}
+.block p{color:var(--ink)}
+.block .file{display:flex;align-items:center;gap:8px}
+.block .none{color:var(--label)}
+.guide{display:grid;gap:12px;flex:none}
+.guide-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-row p{color:var(--ink)}
+.ai{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#f7f7f7;flex:none}
+.ai h3{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--blue);margin-bottom:8px}
+.ai p{color:var(--muted)}
+.check{border:1px solid var(--line);border-radius:12px;padding:12px 14px;flex:none}
+.check h3{font-size:14px;font-weight:600;margin-bottom:8px}
+.check ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.check li{display:grid;grid-template-columns:64px 92px 1fr;gap:8px;align-items:start}
+.st{padding:0 6px;border-radius:4px;font-size:12px;line-height:20px;text-align:center}
+.st.ok{background:#e8f8ee;color:var(--green)}.st.no{background:#ffece8;color:var(--red)}.st.pend{background:#fff3e0;color:#b25e00}
+
+/* 字段核对 */
+.review{display:grid;gap:12px;flex:none}
+.fg-h{margin:4px 0 0;font-size:16px;line-height:24px;font-weight:600}
+.degraded,.notice{padding:8px 12px;border-radius:4px;font-size:14px;line-height:22px}
+.degraded{background:#fdf3e6;color:#9a5b00}
+.notice{background:#e8f0ff}
+.notice b{font-weight:600}.notice .g{color:var(--green)}.notice .r{color:var(--red)}.notice .o{color:var(--orange)}
+.mismatch{padding:10px 12px;border-radius:8px;background:#fdf3e6}
+.busy{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:4px;background:#e8f0ff}
+.groups{display:grid;gap:12px}
+.grp{border:1px solid #ececec;border-radius:var(--r);background:#fff}
+.grp.has-new{border-color:#ffbb5c}
+.grp-head{display:flex;align-items:center;gap:8px;width:100%;height:44px;padding:0 12px;border:0;border-radius:8px 8px 0 0;background:none;font-size:14px;font-weight:600;text-align:left}
+.grp-head:hover{background:#fafafa}
+.grp-head small{font-size:12px;font-weight:400;color:var(--label)}
+.grp[data-g=conflict] .grp-head .icon{color:var(--red)}
+.grp[data-g=manual_only] .grp-head .icon{color:var(--label)}
+.grp[data-g=low_confidence] .grp-head .icon,.grp[data-g=missing] .grp-head .icon{color:var(--orange)}
+.grp[data-g=filled] .grp-head .icon{color:var(--green)}
+.chev{margin-left:auto;width:6px;height:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(-135deg)}
+.grp[aria-expanded=false] .chev,.files:not([open]) summary .chev{transform:rotate(135deg);margin-top:3px}
+.grp[aria-expanded=false] .grp-head{border-radius:8px}
+.grp[aria-expanded=false] .grp-body{display:none}
+.tip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 8px;font-size:13px;line-height:20px;color:var(--muted)}
+.tip .txt{font-size:12px;white-space:nowrap}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;line-height:22px;text-align:left}
+th,td{padding:12px;border-bottom:1px solid #f0f0f0;vertical-align:top;font-weight:400}
+thead th{padding:8px 12px;background:#f7f7f7;font-size:13px;line-height:20px;color:var(--label);white-space:nowrap}
+thead th:nth-child(1){width:26%}thead th:nth-child(2){width:50%}thead th:nth-child(3){width:24%}
+tbody th{overflow-wrap:anywhere}
+tr:last-child th,tr:last-child td{border-bottom:0}
+tr.is-new th,tr.is-new td{background:#fff7e6}
+.hint{display:block;font-size:12px;line-height:18px;color:var(--muted)}
+.inp{width:100%;height:32px;padding:0 10px;border:1px solid #d9d9d9;border-radius:6px;background:#fff}
+.inp:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 2px rgba(22,101,255,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{max-width:100%;height:28px;padding:0 10px;border:1px solid #d9d9d9;border-radius:14px;background:#fff;font-size:13px;line-height:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{border-color:var(--blue);background:#e8f0ff;color:var(--blue)}
+.evi{display:block;margin-top:6px;font-size:12px;line-height:18px;color:var(--muted);overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.status i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.status.conflict{color:var(--red)}.status.manual_only{color:var(--label)}.status.low_confidence,.status.missing{color:var(--orange)}.status.filled{color:var(--green)}
+.ok-btn{display:block;margin-top:4px}
+.files{flex:none}
+.files summary{display:flex;list-style:none}
+.files summary::-webkit-details-marker{display:none}
+.files:not([open]) summary{border-radius:8px}
+.files:not([open]) summary .chev{transform:rotate(135deg);margin-top:3px}
+.files ul{margin:0;padding:4px 12px 8px;list-style:none}
+.files li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.files li:last-child{border-bottom:0}
+.files li small{color:var(--muted)}.files li.err small{color:var(--red)}
+.is-busy{opacity:.55;pointer-events:none}
+.rendered{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:12px;background:#eef9f2;flex:none}
+.rendered small{display:block;font-size:12px;line-height:18px;color:var(--muted)}
+.rendered .acts{display:flex;align-items:center;gap:12px;flex:none}
+
+/* 底部操作栏 */
+.foot{display:flex;align-items:center;gap:16px;height:64px;min-height:64px;padding:0 24px;border-top:1px solid #f0f0f0;background:#fff}
+.foot .acts{display:flex;align-items:center;gap:16px}
+.foot .btn.sec{border:0;box-shadow:none}
+.unsaved{display:inline-flex;align-items:center;gap:6px;color:var(--orange);white-space:nowrap}
+.unsaved i{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.saved{color:var(--muted);white-space:nowrap}
+
+/* toast / 对话框 / 演示条 */
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:8px;padding:10px 16px;z-index:30;display:none;align-items:center;gap:8px}
+#toast.on{display:flex}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(25,37,44,.35);display:none;place-items:center}
+.dlg.on{display:grid}
+.dlg>div{width:420px;background:#fff;border-radius:12px;padding:20px 22px;display:grid;gap:14px}
+.dlg h3{font-size:16px;font-weight:600}.dlg p{color:var(--label)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:10px}
+.demo{position:fixed;left:14px;bottom:14px;z-index:5;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.08);display:grid;gap:6px;font-size:12px;color:var(--label)}
+.demo div{display:flex;gap:6px}
+.demo button{height:26px;padding:0 10px;border:1px solid #d9d9d9;border-radius:6px;background:#fff;font-size:12px}
+.demo button.on{border-color:var(--blue);color:var(--blue);background:#e8f0ff}
+@media (max-width:900px){.app{grid-template-columns:0 1fr}.side{display:none}.chat{padding:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4m0 3v.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7m0 3v.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i>惠</i>惠企政策平台</div>
+    <a href="#">匹配政策</a><a href="#" class="on">整理申报材料</a><a href="#">办理指引</a>
+    <small>我的材料</small><a href="#">申报材料库</a>
+    <small>最近对话</small><a href="#" class="recent">广州中望龙腾软件股份有限公司</a>
+  </aside>
+  <main class="main">
+    <div class="task"><h1>广州中望龙腾软件股份有限公司</h1>
+      <div class="steps"><span class="done"><b>✓</b> 企业画像</span><span class="done"><b>✓</b> 政策匹配</span><span class="on"><b>2</b> 申报材料</span><span><b>3</b> 办理指引</span></div>
+    </div>
+    <div class="chat">
+      <div class="row">
+        <div class="avatar">材</div>
+        <div>
+          <div class="who">材料整理专员 · 正在处理</div>
+          <div class="bubble">
+            <p class="lead">政策 <b>专精特新"小巨人"企业复核</b> 需要准备 <b>1 份必填材料、2 份选填材料</b>。没有成稿的话，把企业资料批量传上来，我按官方模板提取整理成初稿，再和你逐项核对。</p>
+            <div class="progress"><b id="progress-text">已准备 0 / 1 项</b><i id="progress-bar"></i></div>
+            <div id="mat"></div>
+            <div class="mat"><div class="mat-head"><span class="tag opt">选填</span><h4>材料 2：应用效果或应用过程照片</h4></div><p class="mat-note">选填，8～10 张</p><div class="mat-idle"><button class="tile"><b>＋</b>上传</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="demo"><b>演示跳转</b><div><button data-jump="idle">① 待上传</button><button data-jump="reviewing">② 核对中</button><button data-jump="rendered">③ 已生成</button></div></div>
+<div id="toast" role="status"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true"><div><h3 id="dlg-title"></h3><p id="dlg-text"></p><div class="acts" id="dlg-acts"></div></div></div>
+<div id="drawer"></div>
+
+<script>
+/* ====== 数据（演示，取自现场任务：专精特新"小巨人"企业复核申请书 + 常州博锐传感资料） ====== */
+const MATERIAL = '专精特新"小巨人"企业复核申请书';
+const TASK_COMPANY = '广州中望龙腾软件股份有限公司', SOURCE_COMPANY = '常州博锐传感技术股份有限公司';
+const GROUPS = [
+  { key:'conflict', name:'内容有冲突', icon:'alert', open:true,  tip:'资料里出现了多个不一致的值。点选一个候选或手动填写，然后「保存字段」。不处理不能生成。' },
+  { key:'manual_only', name:'需人工确认', icon:'info', open:true,  tip:'签字、日期、盖章这类只能手填。不处理也可以生成，成稿里留空。' },
+  { key:'low_confidence', name:'待核实', icon:'help', open:false, tip:'系统已填上，但把握不足，或来自其他企业的资料。看一眼点「确认」，或直接改。' },
+  { key:'missing', name:'待补充', icon:'plus', open:false, tip:'上传的资料里没找到。可以手填，或点「重新补缺」让 AI 再找一遍。' },
+  { key:'filled', name:'已填写', icon:'check', open:false, tip:'已识别且把握足够，不用处理。' },
+];
+const STATUS = { filled:'已填写', missing:'待补充', conflict:'有冲突', low_confidence:'待核实', manual_only:'需人工' };
+const REFILL = {
+  controller:{ value:'裴聿修', evidence:[{fileName:'股东会决议.docx',page:2,quote:'公司实际控制人为裴聿修'}] },
+  ip_i:{ value:'7 项', evidence:[{fileName:'博锐传感_主导产品与知识产权清单.docx',page:1,quote:'Ⅰ类知识产权 7 项（发明专利 5 项、集成电路布图 2 项）'}] },
+  systems:{ value:'研发设计 CAX、生产制造 CAM', evidence:[{fileName:'博锐传感_创新能力与研发机构情况表.pdf',page:3,quote:'核心业务采用 CAX / CAM 系统支撑'}] },
+};
+const FILES = [
+  { name:'博锐传感_企业基本情况登记表.docx', parseError:'' },
+  { name:'博锐传感_近三年经济效益和经营情况.docx', parseError:'' },
+  { name:'营业执照副本.pdf', parseError:'' },
+  { name:'营业执照副本扫描件.png', parseError:'图片没读出文字' },
+];
+function demoFields(){
+  const e=(fileName,page,quote)=>[{fileName,page,quote}], f='博锐传感_企业基本情况登记表.docx';
+  return [
+    { id:'company', label:'企业名称（盖章）', status:'conflict', candidates:[TASK_COMPANY, SOURCE_COMPANY, '名称'+SOURCE_COMPANY], evidence:e(f,1,'企业名称 '+SOURCE_COMPANY) },
+    { id:'credit', label:'统一社会信用代码', status:'conflict', candidates:['91440101MA5XXXXX0A','91320412MA1XXXXX6B'], evidence:e('营业执照副本.pdf',1,'统一社会信用代码 91320412MA1XXXXX6B') },
+    { id:'apply_date', label:'申请日期', status:'conflict', candidates:['2026年11月28日','2026年12月3日'], evidence:e('股东会决议.docx',1,'2026年12月3日') },
+    { id:'recommend_date', label:'推荐时间', status:'manual_only', hint:'由推荐单位填写' },
+    { id:'recommend_unit', label:'推荐单位', status:'manual_only', hint:'由推荐单位填写' },
+    { id:'sign', label:'企业负责人签字', status:'manual_only', hint:'打印后手签' },
+    { id:'seal', label:'企业（盖章）', status:'manual_only', hint:'打印后加盖公章' },
+    { id:'reg_addr', label:'企业注册地', status:'low_confidence', value:'江苏省常州市武进国家高新区', evidence:e(f,1,'企业注册地 江苏省 常州市 武进国家高新区') },
+    { id:'mail_addr', label:'通讯地址', status:'low_confidence', value:'常州市武进国家高新区龙翔路66号智造谷D2栋', evidence:e(f,1,'通讯地址 常州市武进国家高新区龙翔路66号智造谷D2栋') },
+    { id:'zipcode', label:'邮编', status:'low_confidence', value:'213164', evidence:e(f,1,'邮编 213164') },
+    { id:'legal', label:'法定代表人', status:'low_confidence', value:'裴聿修', evidence:e(f,1,'法定代表人 裴聿修') },
+    { id:'holder', label:'控股股东', status:'low_confidence', value:'裴聿修（持股38.6%）', evidence:e(f,1,'控股股东 裴聿修（持股38.6%）') },
+    { id:'financing', label:'下一步融资计划-计划融资方式', status:'low_confidence', value:'股权融资', evidence:e('博锐传感_近三年经济效益和经营情况.docx',1,'公司近三年股权融资总额叁仟万元') },
+    { id:'market_years', label:'企业从事特定细分市场时间', status:'low_confidence', value:'14', hint:'按年填写，不足一年不计', evidence:e(f,1,'从事特定细分市场时间 拾肆年（14 年）') },
+    { id:'iso', label:'企业获得的管理体系认证情况', status:'low_confidence', value:'ISO9001 质量管理体系认证', evidence:e('博锐传感_创新能力与研发机构情况表.pdf',2,'已通过 ISO9001 质量管理体系认证') },
+    { id:'controller', label:'实际控制人', status:'missing' },
+    { id:'revenue_2024', label:'2024 年营业收入（万元）', status:'missing' },
+    { id:'rd_ratio', label:'研发费用总额占营业收入比重', status:'missing' },
+    { id:'ip_i', label:'Ⅰ类知识产权数量', status:'missing' },
+    { id:'systems', label:'核心业务采用信息系统支撑情况', status:'missing' },
+    { id:'loan_balance', label:'截至 2025 年末银行贷款余额（万元）', status:'missing' },
+    { id:'ent_type', label:'企业类型', status:'filled', value:'民营', evidence:e(f,1,'企业类型 民营') },
+    { id:'staff', label:'全职员工数量', status:'filled', value:'286 人', evidence:e(f,2,'全职员工 286 人') },
+    { id:'rd_staff', label:'研发人员数量', status:'filled', value:'107 人', evidence:e(f,2,'研发人员 107 人') },
+    { id:'found_date', label:'成立日期', status:'filled', value:'2012-08-16', evidence:e('营业执照副本.pdf',1,'成立日期 2012年08月16日') },
+    { id:'capital', label:'注册资本', status:'filled', value:'1,200 万元', evidence:e('营业执照副本.pdf',1,'注册资本 壹仟贰佰万元整') },
+    { id:'phone', label:'联系电话', status:'filled', value:'0519-8986xxxx', evidence:e(f,1,'联系电话 0519-8986xxxx') },
+    { id:'email', label:'E-mail', status:'filled', value:'bd@br-sensor.com', evidence:e(f,1,'E-mail bd@br-sensor.com') },
+    { id:'high_tech', label:'高新技术企业', status:'filled', value:'是', evidence:e('高新技术企业证书.pdf',1,'GR20243200xxxx') },
+  ];
+}
+
+/* ====== 状态 ====== */
+let job = null;            // null = 待上传；{ status: 'parsing'|'reviewing'|'rendering'|'rendered', fields, drafts, open, error }
+let drawerOpen = false;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic = (n, cls='icon') => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const by = k => job.fields.filter(f => f.status === k);
+const conflictsLeft = () => by('conflict').filter(f => job.drafts[f.id] === undefined).length;
+const pending = () => conflictsLeft() + by('manual_only').length;
+const unsaved = () => Object.keys(job?.drafts || {}).length;
+const reviewing = () => job && (job.status === 'reviewing' || job.status === 'rendering');
+
+function startReview(){
+  job = { status:'reviewing', fields: demoFields(), files: FILES.slice(), drafts:{}, open:{}, error:'有资料没解析出文字，字段只按规则匹配；可点「重新补缺」重试。' };
+  openDrawer(); render();
+}
+function applyDrafts(){
+  let n = 0;
+  for (const [id, v] of Object.entries(job.drafts)) {
+    const f = job.fields.find(x => x.id === id); if (!f) continue;
+    if (String(v).trim()) { f.value = String(v).trim(); f.status = 'filled'; f.justFilled = false; n++; }
+  }
+  job.drafts = {}; return n;
+}
+
+/* ====== 材料块 ====== */
+function renderMat(){
+  const head = `<div class="mat-head"><span class="tag">必填</span><h4>材料 1：${esc(MATERIAL)}</h4>${job ? '<span class="src">—— AI 组稿</span>' : ''}<span class="head-acts"></span></div><p class="mat-note">官方申请模板 · 支持批量资料回填 · PDF 模板已重建为 DOCX 表单</p>`;
+  let body;
+  if (!job) body = `<div class="mat-idle"><button class="tile" data-act="start"><b>＋</b>上传完整文件</button><button class="tile" data-act="start">${ic('spark')}批量上传，AI 生成</button></div>`;
+  else if (job.status === 'rendered') body = `<div class="mat-file">${ic('file')}<div><b>${esc(MATERIAL)}.doc</b><small>AI 已生成 · 已上传到材料清单</small></div><button class="txt" style="margin-left:auto" data-act="open">查看 / 下载</button></div>`;
+  else if (job.status === 'rendering') body = `<div class="mat-busy"><span class="spin"></span><div><b>正在回填官方模板并上传…</b><small>按核对后的 ${job.fields.length} 个字段生成</small></div></div>`;
+  else body = `<div class="mat-review"><p class="lead"><span>AI 已填 <b class="g">${by('filled').length}</b> 项，待你处理 <b class="r">${pending()}</b> 项</span><span class="lead-acts">${job.status === 'rendering' ? '' : '<button class="regen" data-act="regen" title="清掉这次核对的内容，用同一批资料重新提取">重新生成</button>'}<button class="btn sm" data-act="open">${job.status === 'rendering' ? '查看生成进度' : '继续核对'} ${ic('arrow')}</button></span></p></div>`;  document.getElementById('mat').innerHTML = `<div class="mat is-required">${head}${body}</div>`;
+  const done = job?.status === 'rendered' ? 1 : 0;
+  document.getElementById('progress-text').textContent = `已准备 ${done} / 1 项`;
+  document.getElementById('progress-bar').style.setProperty('--p', done*100 + '%');
+  document.querySelectorAll('.demo button').forEach(b => b.classList.toggle('on', b.dataset.jump === (!job ? 'idle' : job.status === 'rendered' ? 'rendered' : 'reviewing')));
+}
+
+/* ====== 抽屉 ====== */
+function fieldRow(f){
+  const draft = job.drafts[f.id], edited = draft !== undefined;
+  const value = edited ? draft : f.status === 'conflict' ? '' : f.value || '';
+  const content = f.status === 'filled' && !edited ? esc(f.value) : `<input class="inp" data-in="${f.id}" value="${esc(value)}" placeholder="${f.status==='missing'?'资料里没找到，可手填':f.status==='conflict'?'或手动填写':'手动填写'}" aria-label="填写${esc(f.label)}">`;
+  const chips = f.candidates?.length ? `<div class="chips">${f.candidates.map(c => `<button class="chip${value===c?' on':''}" data-act="pick" data-f="${f.id}" data-v="${esc(c)}">候选：${esc(c)}</button>`).join('')}</div>` : '';
+  const ev = f.evidence?.[0] ? `<small class="evi">依据：${esc(f.evidence[0].fileName)} p${f.evidence[0].page}「${esc(f.evidence[0].quote.slice(0,60))}」</small>` : '';
+  const ok = f.status === 'low_confidence' && !edited ? `<button class="txt ok-btn" data-act="confirm" data-f="${f.id}">确认</button>` : '';
+  return `<tr class="${f.justFilled?'is-new':''}" data-row="${f.id}"><th scope="row">${esc(f.label)}${f.hint?`<small class="hint">填写口径：${esc(f.hint)}</small>`:''}</th><td>${content}${chips}${ev}</td><td><span class="status ${f.status}"><i></i>${STATUS[f.status]}</span>${ok}</td></tr>`;
+}
+function reviewBody(){
+  const rendering = job.status === 'rendering';
+  const n = k => by(k).length, block = conflictsLeft();
+  const stat = `<p class="notice">AI 已填 <b class="g">${n('filled')} 项</b>，待你处理 <b class="r">${pending()} 项</b>：内容有冲突 <b class="r">${n('conflict')}</b>、需人工确认 <b class="o">${n('manual_only')}</b>；另有待核实 <b class="o">${n('low_confidence')}</b>、待补充 <b class="o">${n('missing')}</b>（不影响生成）</p>`;
+  const mismatch = `<div class="mismatch"><p>这 ${FILES.length} 份资料的企业是「${SOURCE_COMPANY}」，和任务企业「${TASK_COMPANY}」不一致。来自这些资料的字段已标为待核实，生成前请确认以哪个为准。</p></div>`;
+  const groups = GROUPS.map(g => {
+    const rows = by(g.key); if (!rows.length) return '';
+    const open = job.open[g.key] ?? g.open;
+    return `<section class="grp${rows.some(r=>r.justFilled)?' has-new':''}" data-g="${g.key}" aria-expanded="${open}"><button class="grp-head" data-act="toggle" data-g="${g.key}" aria-expanded="${open}">${ic(g.icon)}<span>${g.name}</span><small>${rows.length} 项</small><span class="chev"></span></button><div class="grp-body"><p class="tip"><span>${g.tip}</span>${g.key==='low_confidence' ? `<button class="txt" data-act="confirm-all" title="把没改过的待核实项一次确认为已核对，再点「保存字段」保存">全部确认（${rows.filter(r=>job.drafts[r.id]===undefined).length}）</button>` : ''}</p><table><thead><tr><th>填写项</th><th>填写内容</th><th>状态</th></tr></thead><tbody>${rows.map(fieldRow).join('')}</tbody></table></div></section>`;
+  }).join('');
+  const files = `<details class="grp files" open><summary class="grp-head">${ic('file')}<span>已上传资料</span><small>${job.files.length} 份</small><span class="chev"></span></summary><div class="grp-body"><ul>${job.files.map(f => `<li class="${f.parseError?'err':''}"><span>${esc(f.name)}</span><small>${f.parseError||'已解析'}</small></li>`).join('')}</ul></div></details>`;
+  return `<div class="review${rendering?' is-busy':''}">${rendering?'<p class="busy"><span class="spin"></span>正在按核对结果回填官方模板，并上传到材料清单…</p>':''}${job.error?`<p class="degraded">⚠ ${esc(job.error)}</p>`:''}<h3 class="fg-h">逐项核对</h3>${stat}${mismatch}<div class="groups">${groups}</div>${files}</div>`;
+}
+function reviewFoot(){
+  const u = unsaved(), block = conflictsLeft(), rendering = job.status === 'rendering';
+  const refillable = job.fields.some(f => (f.status==='missing'||f.status==='low_confidence') && job.drafts[f.id]===undefined);
+  return `<footer class="foot">${rendering?'<span class="unsaved"><span class="spin"></span>正在生成…</span>':u?`<span class="unsaved" role="status"><i></i>${u} 项未保存</span>`:'<span class="saved">已保存</span>'}<div class="acts"><button class="btn sec" data-act="save"${u&&!rendering?'':' disabled'} title="把当前填的内容先存下来，下次打开还在">保存字段</button><button class="btn sec" data-act="refill"${refillable&&!rendering?'':' disabled'} title="AI 再从已上传资料里找一遍，只补待补充 / 待核实，不动你填过的">重新补缺</button><button class="btn" data-act="render"${block||rendering?' disabled':''} title="${block?`还有 ${block} 个冲突字段没选候选，处理后才能生成`:'先自动保存，再按核对结果回填官方模板，并上传到材料清单'}">生成并上传</button></div></footer>`;
+}
+function renderedBody(){
+  const missing = by('missing').length;
+  return `<section class="rendered"><div><b>已生成并上传到材料清单</b><small>《${esc(MATERIAL)}.doc》· ${job.fields.length} 个填写项${missing?`，其中 ${missing} 项保留【待补充】`:''}。提交前请人工核对。</small></div><div class="acts"><button class="btn" data-act="download">${ic('down')}下载 Word</button><button class="txt" data-act="reopen">重新核对</button></div></section>
+  <section class="block"><div class="file"><b>原文</b>${ic('file')}<a href="#" data-act="download" style="color:var(--blue)">${esc(MATERIAL)}.doc</a><span style="margin-left:auto;display:flex;gap:14px"><button class="txt" data-act="restart">重新上传</button><button class="txt" style="color:var(--red)" data-act="del">删除</button></span></div></section>
+  <section class="check"><h3>预审清单</h3><ul>
+    <li><span class="st pend">待补充</span><b>完整性</b><span>${missing?`还有待补充的内容：${by('missing').map(f=>f.label).join('、')}`:'没有待补充标记'}</span></li>
+    <li><span class="st ok">通过</span><b>条件符合性</b><span>已写到“企业名称”“统一社会信用代码”</span></li>
+    <li><span class="st ok">通过</span><b>可核实性</b><span>有具体数字，便于核实</span></li>
+    <li><span class="st ok">通过</span><b>企业名称一致</b><span>材料里的企业名称和工商登记一致</span></li></ul><p class="hint" style="margin-top:8px">预审结论不构成官方审核意见</p></section>
+  <section class="ai"><h3>${ic('spark')}AI 建议</h3><p>${missing?`还有 ${missing} 处【待补充】，补好后重新上传；也可以多选几份企业文档，重新生成。`:'这份材料没有发现需要修改的地方。'}</p></section>`;
+}
+function idleBody(){
+  return `<section class="block"><div class="file"><b>原文</b><span class="none">还没有文件</span></div></section>
+  <section class="block"><h3>与政策差异</h3><p>上传或生成文件后，我再对照政策要求。</p></section>
+  <section class="guide"><div class="guide-row"><p>「${esc(MATERIAL)}」准备好了？</p><button class="btn" data-act="start">上传文件</button></div><div class="guide-row"><p>还没准备好？把企业资料批量传上来，我帮您提取、整理成初稿</p><button class="btn sec" data-act="start">批量上传，AI 生成</button></div></section>
+  <section class="ai"><h3>${ic('spark')}AI 建议</h3><p>上传文件后，为您列出材料的问题和修改意见。</p></section>`;
+}
+let justOpened = false;
+function renderDrawer(){
+  const d = document.getElementById('drawer');
+  if (!drawerOpen) { d.innerHTML = ''; return; }
+  const anim = justOpened ? ' anim' : ''; justOpened = false;
+  const body = !job || job.status === 'parsing' ? idleBody() : job.status === 'rendered' ? renderedBody() : reviewBody();
+  const foot = reviewing() ? reviewFoot() : '';
+  d.innerHTML = `<div class="drawer"><button class="scrim" data-act="close" aria-label="关闭"></button><section class="panel${anim}" role="dialog" aria-modal="true" aria-labelledby="title"><header><h2 id="title">${esc(MATERIAL)}</h2><button class="x" data-act="close" aria-label="关闭">${ic('x')}</button></header><div class="body">${body}</div>${foot}</section></div>`;
+}
+const render = () => { renderMat(); renderDrawer(); };
+function openDrawer(){ if (!drawerOpen) justOpened = true; drawerOpen = true; render(); }
+function closeDrawer(){
+  if (reviewing() && unsaved()) {
+    dialog(`还有 ${unsaved()} 项修改没保存`, '保存后下次打开还在；放弃则这次输入不保留。', [['继续编辑','sec',null],['放弃修改','sec',()=>{job.drafts={};drawerOpen=false;render()}],['保存并关闭','',()=>{applyDrafts();drawerOpen=false;render();toast('已保存，下次打开还在')}]]);
+    return;
+  }
+  drawerOpen = false; render();
+}
+let toastTimer; function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('on'),2600); }
+function dialog(title, text, acts){
+  const d=document.getElementById('dlg'); document.getElementById('dlg-title').textContent=title; document.getElementById('dlg-text').textContent=text;
+  const box=document.getElementById('dlg-acts'); box.innerHTML='';
+  for (const [label, cls, fn] of acts){ const b=document.createElement('button'); b.className='btn '+cls; b.textContent=label; b.onclick=()=>{d.classList.remove('on'); fn&&fn();}; box.append(b); }
+  d.classList.add('on');
+}
+
+/* ====== 动作 ====== */
+const acts = {
+  start(){ job = { status:'parsing' }; openDrawer(); render(); setTimeout(()=>{ startReview(); }, 700); },
+  open(){ openDrawer(); },
+  close(){ closeDrawer(); },
+  restart(){ dialog('换一批资料','会清掉这次核对的内容（已保存的也一起清掉）。', [['取消','sec',null],['确认换资料','',()=>{job=null;render();}]]) },
+  del(){ dialog(`删除《${MATERIAL}》？`,'删除后需要重新上传或生成。',[['取消','sec',null],['删除','',()=>{job=null;drawerOpen=false;render();toast(`已删除《${MATERIAL}》`)}]]) },
+  toggle(el){ const g=el.dataset.g; job.open[g]=!(job.open[g] ?? GROUPS.find(x=>x.key===g).open); renderDrawer(); },
+  pick(el){ job.drafts[el.dataset.f]=el.dataset.v; renderDrawer(); },
+  confirm(el){ const f=job.fields.find(x=>x.id===el.dataset.f); job.drafts[f.id]=f.value||''; renderDrawer(); },
+  regen(){ dialog('重新生成','会清掉这次核对的内容（已保存的也一起清掉），用同一批资料重新提取。',[['取消','sec',null],['重新生成','',()=>{job={...job,fields:demoFields(),drafts:{},open:{},status:'reviewing'};render();toast('已重新生成，请核对');}]]); },
+  'confirm-all'(){ const todo=by('low_confidence').filter(f=>job.drafts[f.id]===undefined); todo.forEach(f=>{ job.drafts[f.id]=f.value||''; }); render(); toast(`已确认 ${todo.length} 项待核实，点「保存字段」保存`); },
+  save(){ const n=applyDrafts(); render(); const left=conflictsLeft(); toast(left?`已保存 ${n} 项；还有 ${left} 个冲突字段待确认，选候选后再保存`:`已保存 ${n} 项，下次打开还在，可以生成材料`); },
+  refill(){
+    let n=0; for (const f of job.fields){ f.justFilled=false; if ((f.status==='missing'||f.status==='low_confidence') && job.drafts[f.id]===undefined && REFILL[f.id]) { Object.assign(f, REFILL[f.id], {status:'low_confidence',justFilled:true}); n++; } }
+    job.open.low_confidence=true; render();
+    if (n) setTimeout(()=>document.querySelector('tr.is-new')?.scrollIntoView({block:'center',behavior:'smooth'}),50);
+    toast(n?`重新补缺完成：新补上 ${n} 个字段，已标黄，请核对后生成`:'重新补缺完成：没有补上更多字段，请手工填写');
+  },
+  render(){
+    applyDrafts(); if (conflictsLeft()) { render(); return; }
+    job.status='rendering'; render();
+    setTimeout(()=>{ job.status='rendered'; render(); toast('材料已生成并上传，请核对后确认版本'); }, 1200);
+  },
+  reopen(){ job.status='reviewing'; render(); },
+  download(){
+    const body=[`（AI 按核对结果回填官方模板，共 ${job.fields.length} 个填写项；【待补充】处请手工填写）`,`依据文件：${FILES.map(f=>f.name).join('、')}`,'',...job.fields.map(f=>`${f.label}：${f.status==='filled'?f.value:'【待补充】'}`)].join('<br>');
+    const blob=new Blob([`<html><head><meta charset="utf-8"></head><body style="font-family:PingFang SC;line-height:1.8">${body}</body></html>`],{type:'application/msword'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`${MATERIAL}.doc`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  },
+};
+document.addEventListener('click', e => {
+  const jump=e.target.closest('[data-jump]'); if (jump){ const j=jump.dataset.jump; job = j==='idle'?null:{status:j==='rendered'?'rendered':'reviewing',fields:demoFields(),files:FILES.slice(),drafts:{},open:{},error:''}; if (j==='rendered'){ job.fields.forEach(f=>{ if(f.status==='conflict') {f.status='filled'; f.value=f.candidates[0];} }); job.error=''; } openDrawer(); render(); return; }
+  const a=e.target.closest('[data-act]'); if (a && !a.disabled && acts[a.dataset.act]) { e.preventDefault(); acts[a.dataset.act](a); }
+});
+document.addEventListener('input', e => {
+  const inp=e.target; if (!inp.matches('[data-in]') || !job) return;
+  const f=job.fields.find(x=>x.id===inp.dataset.in);
+  if (inp.value === (f.status==='conflict'?'':f.value||'')) delete job.drafts[f.id]; else job.drafts[f.id]=inp.value;
+  inp.closest('td').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c.dataset.v===inp.value));
+  document.querySelector('.foot') && (document.querySelector('.foot').outerHTML = reviewFoot());
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape' && drawerOpen && !document.getElementById('dlg').classList.contains('on')) closeDrawer(); });
+
+/* 打开即进入核对中（设计稿主画面） */
+job = { status:'reviewing', fields: demoFields(), files: FILES.slice(), drafts:{}, open:{}, error:'有资料没解析出文字，字段只按规则匹配；可点「重新补缺」重试。' };
+openDrawer();
+</script>
+</body>
+</html>
