@@ -391,7 +391,7 @@ const render = () => { renderMat(); renderDrawer(); };
 function openDrawer(){ if (!drawerOpen) justOpened = true; drawerOpen = true; render(); }
 function closeDrawer(){
   if (reviewing() && unsaved()) {
-    dialog(`还有 ${unsaved()} 项修改没保存`, '保存后下次打开还在；放弃则这次输入不保留。', [['继续编辑','sec',null],['放弃修改','sec',()=>{job.drafts={};drawerOpen=false;render()}],['保存并关闭','',()=>{applyDrafts();drawerOpen=false;render();toast('已保存，下次打开还在')}]]);
+    dialog(`有 ${unsaved()} 项改动还没保存`, '关掉后这些改动不会保留。要先保存吗？下次打开还能接着核对。', [['继续核对','text',null],['不保存','sec',()=>{job.drafts={};drawerOpen=false;render()}],['保存并关闭','',()=>{applyDrafts();drawerOpen=false;render();toast('已保存，下次打开还能接着核对')}]]);
     return;
   }
   drawerOpen = false; render();

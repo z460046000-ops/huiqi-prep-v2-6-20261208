@@ -61,10 +61,11 @@ try {
   await shot('02-核对中-有未保存修改.png');
 
   // 关闭守卫：取消 → 留下
-  dialogChoice = 'dismiss';
-  await page.locator('#match-drawer .match-drawer-close').click();
-  check('有未保存修改点关闭 → 弹确认；取消后抽屉还在', await page.locator('#match-drawer').count() === 1);
-  dialogChoice = 'accept';
+  await page.locator('#match-drawer .match-drawer-scrim').click({ position: { x: 200, y: 400 }, force: true });
+  check('有未保存修改点空白 → 页内确认框（继续核对 / 不保存 / 保存并关闭）', await page.locator('.fr-dialog').count() === 1 && (await page.locator('.fr-dialog h3').textContent()).includes('2 项改动还没保存') && (await page.locator('.fr-dialog .button').allTextContents()).join('|') === '继续核对|不保存|保存并关闭');
+  await shot('22-未保存确认框.png');
+  await page.locator('.fr-dialog .fr-dialog-text').click();
+  check('点「继续核对」→ 确认框关掉，抽屉和改动都在', await page.locator('.fr-dialog').count() === 0 && await page.locator('#match-drawer').count() === 1 && (await text('#match-drawer .field-unsaved')).includes('2 项未保存'));
 
   // 重新补缺
   await page.locator('#match-drawer [data-action="field-refill"]').click();

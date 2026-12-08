@@ -2518,16 +2518,40 @@
   }
 
   /* 全部政策放在右侧抽屉，对话里只留前三项。 */
+  /* 页内确认框（替代 window.confirm，2026-12-08）：标题说清状况，正文一句话，按钮用人话（继续核对 / 不保存 / 保存并关闭）。 */
+  function askInPage({ title, body, actions }) {
+    document.querySelector('.fr-dialog')?.remove();
+    const dialog = document.createElement('div');
+    dialog.className = 'fr-dialog';
+    dialog.innerHTML = `<div class="fr-dialog-card" role="dialog" aria-modal="true" aria-labelledby="fr-dialog-title"><h3 id="fr-dialog-title">${esc(title)}</h3><p>${esc(body)}</p><div class="fr-dialog-acts">${actions.map((action, index) => `<button type="button" class="button ${action.kind === 'primary' ? 'button-primary' : action.kind === 'text' ? 'fr-dialog-text' : 'button-secondary'}" data-fr-dialog="${index}">${esc(action.label)}</button>`).join('')}</div></div>`;
+    dialog.addEventListener('click', event => {
+      const button = event.target instanceof Element ? event.target.closest('[data-fr-dialog]') : null;
+      if (!button) { if (event.target === dialog) dialog.remove(); return; }
+      dialog.remove();
+      actions[Number(button.dataset.frDialog)]?.run?.();
+    });
+    document.body.append(dialog);
+    dialog.querySelector('.button-primary, [data-fr-dialog]')?.focus({ preventScroll: true });
+  }
   function closeDrawer() {
     const drawer = document.querySelector('#match-drawer');
     if (!drawer) return;
-    // V2.6：字段核对里有没保存的修改，关之前问一次。确定 = 先保存再关；取消 = 留下继续核对。
+    // V2.6：字段核对里有没保存的修改，关之前问一次（点 ×、点空白、Esc 都走这里）。
+    if (document.querySelector('.fr-dialog')) { document.querySelector('.fr-dialog').remove(); return; }
     const job = drawer.dataset.task ? fieldReviewFor(drawer.dataset.task, drawer.dataset.reviewSource) : null;
     const unsaved = job ? Object.keys(job.drafts).length : 0;
     if (unsaved) {
-      if (!window.confirm(`还有 ${unsaved} 项修改没保存。\n\n「确定」= 保存并关闭，下次打开还在；「取消」= 继续核对。`)) return;
-      applyFieldDrafts(job);
-      persistFieldReviews();
+      const shut = () => { drawer.remove(); if (state.drawerReturn?.isConnected) state.drawerReturn.focus({ preventScroll: true }); state.drawerReturn = null; };
+      askInPage({
+        title: `有 ${unsaved} 项改动还没保存`,
+        body: '关掉后这些改动不会保留。要先保存吗？下次打开还能接着核对。',
+        actions: [
+          { label: '继续核对', kind: 'text', run: () => drawer.querySelector('.match-drawer-close')?.focus({ preventScroll: true }) },
+          { label: '不保存', kind: 'secondary', run: () => { job.drafts = {}; persistFieldReviews(); shut(); } },
+          { label: '保存并关闭', kind: 'primary', run: () => { applyFieldDrafts(job); persistFieldReviews(); shut(); } },
+        ],
+      });
+      return;
     }
     drawer.remove();
     if (state.drawerReturn?.isConnected) state.drawerReturn.focus({ preventScroll: true });
@@ -2794,7 +2818,11 @@
       const task = S()?.getTask?.(target.dataset.task), sourceId = target.dataset.source;
       const job = task ? fieldReviewFor(task.id, sourceId) : null;
       if (!job) return true;
-      if (!window.confirm('重新生成会清掉这次核对的内容（已保存的也一起清掉），用同一批资料重新提取。继续？')) return true;
+      askInPage({ title: '重新生成这份材料？', body: '会用同一批资料重新提取一遍，这次核对过的内容（包括已保存的）都会清掉。', actions: [
+        { label: '取消', kind: 'text' },
+        { label: '重新生成', kind: 'primary', run: () => { Object.assign(job, { fields: demoFields(), drafts: {}, open: {}, status: 'reviewing' }); persistFieldReviews(); window.PolicyUI.refresh(); if (document.querySelector('#match-drawer')) redrawMaterialDrawer(task); window.PolicyUI.toast('已重新生成，请核对'); } },
+      ] });
+      return true;
       Object.assign(job, { fields: demoFields(), drafts: {}, open: {}, status: 'reviewing' });
       persistFieldReviews();
       window.PolicyUI.refresh();
