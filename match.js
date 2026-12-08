@@ -2069,7 +2069,7 @@
   }
   /* 一份材料一块：必填 / 选填标签 + 材料名 + ⓘ（悬停看要求）+ 右上角 ×（收起）；说明；上传区。
      必填材料两个入口并排：上传这份材料 / 上传多个文件 AI 自动提取、整理；选填材料一排 80×80 的缩略图或上传按钮。 */
-  function uploadCard(task, item, index = -1, simple = false) {
+  function uploadCard(task, item, index = -1, simple = false, primary = true) {
     const E = esc, sid = item.sourceId || item.id, label = item.label;
     const attrs = `data-task="${E(task.id)}" data-source="${E(sid)}"`;
     const spec = uploadSpec(sid), media = Boolean(spec?.media), uploadOnly = media || Boolean(spec?.uploadOnly);
@@ -2081,7 +2081,9 @@
     const count = window.PolicyMaterials?.generatingCount?.(task.id, sid) || 0;
     // 自动收起（2026-12-08 用户口径）：传好的材料默认收起（「已上传 1 个文件 ⌄」），没传的默认展开；用户点过箭头就按用户的来。
     const foldKey = `${task.id}:${sid}`;
-    const collapsed = collapsedUploads.has(foldKey) ? true : expandedUploads.has(foldKey) ? false : state === 'ready';
+    // 分组版（多材料）默认只展开第一份没传完的，其余折叠（2026-12-08 用户口径）；简版（单必填）沿用「传好的折叠」。
+    const autoCollapsed = simple ? state === 'ready' : !primary || state === 'ready';
+    const collapsed = collapsedUploads.has(foldKey) ? true : expandedUploads.has(foldKey) ? false : autoCollapsed;
     // V2.6：批量上传后进入字段核对（在抽屉里做），材料块只报进度 + 「继续核对」入口。
     const fieldJob = provided ? null : fieldReviewFor(task.id, sid);
     const reviewing = Boolean(fieldJob && (fieldJob.status === 'reviewing' || fieldJob.status === 'rendering'));
@@ -2148,8 +2150,11 @@
     const touched = item => task.sources.some(source => source.id === (item.sourceId || item.id) && source.provided) || Boolean(fieldReviewFor(task.id, item.sourceId || item.id));
     const simple = ctx.required.length <= 1;
     simpleUploads.set(task.id, { simple, untouched: ![...ctx.required, ...ctx.optional].some(touched) });
-    const group = (key, title, items, meta) => items.length ? `<section class="fg-up-group${collapsedUploads.has(`${task.id}:${key}`) ? ' is-collapsed' : ''}" data-group="${key}"><header class="fg-up-group-head"><h4>${title}（${items.length} 项）</h4><span class="fg-up-group-meta">${meta}</span><button type="button" class="fg-up-group-fold" data-action="upload-group-fold" data-task="${id}" data-group="${key}" data-label="${title}" aria-expanded="${!collapsedUploads.has(`${task.id}:${key}`)}" aria-label="展开或收起${title}">${icon('chevron')}</button></header><div class="fg-up-group-body">${items.map((item, index) => uploadCard(task, item, key === 'required' ? index : -1)).join('')}</div></section>` : '';
-    if (simple) return `<div class="fg-up is-simple" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}${ctx.required.map((item, index) => uploadCard(task, item, index, true)).join('')}${ctx.optional.map(item => uploadCard(task, item, -1, true)).join('')}</div>`;
+    const group = (key, title, items, meta) => items.length ? `<section class="fg-up-group${collapsedUploads.has(`${task.id}:${key}`) ? ' is-collapsed' : ''}" data-group="${key}"><header class="fg-up-group-head"><h4>${title}（${items.length} 项）</h4><span class="fg-up-group-meta">${meta}</span><button type="button" class="fg-up-group-fold" data-action="upload-group-fold" data-task="${id}" data-group="${key}" data-label="${title}" aria-expanded="${!collapsedUploads.has(`${task.id}:${key}`)}" aria-label="展开或收起${title}">${icon('chevron')}</button></header><div class="fg-up-group-body">${items.map((item, index) => uploadCard(task, item, key === 'required' ? index : -1, false, item === firstPending)).join('')}</div></section>` : '';
+    // 「没传完」= 没上传，或上传了但读不出文字 / 未过审（这份仍要用户处理）。
+    const unfinished = item => { const source = task.sources.find(entry => entry.id === (item.sourceId || item.id)); return !source?.provided || isSourceBlocked(task.id, item.sourceId || item.id) || (!uploadSpec(item.sourceId || item.id)?.media && reviewMaterial(task, source).unreadable); };
+    const firstPending = ctx.required.find(unfinished) || ctx.required[0];
+    if (simple) return `<div class="fg-up is-simple" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}${ctx.required.map((item, index) => uploadCard(task, item, index, true, true)).join('')}${ctx.optional.map(item => uploadCard(task, item, -1, true, true)).join('')}</div>`;
     return `<div class="fg-up" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}<section class="fg-up-section" aria-label="整理申报材料"><header class="fg-up-section-head"><div><h3>整理申报材料</h3><p>按清单逐项准备材料，已上传内容会自动保存</p></div><span class="fg-up-section-progress">必填 ${ready}/${ctx.required.length} 项已完成</span></header>${group('required', '项目申报材料', ctx.required, ready < ctx.required.length ? `必填 ${ctx.required.length - ready} 项未完成` : '已完成')}${group('optional', '补充材料', ctx.optional, `${done(ctx.optional)}/${ctx.optional.length} 完成`)}</section></div>`;
   }
 

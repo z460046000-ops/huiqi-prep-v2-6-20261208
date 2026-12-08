@@ -534,7 +534,7 @@ body.in-project .fg-upload .prep-lead>p{margin:0;font-size:14px;line-height:22px
 body.in-project .fg-upload .prep-lead .policy-check-result{margin-top:8px}
 
 /* 面板：材料块间距 16；最大高度约 360，超出在面板内滚动；面板下 1px #efefef 分隔线，再下面是输入框 */
-body.in-project #adviser-chat-form>[data-upload-panel]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-height:min(360px,60dvh);margin:0;padding:0 0 16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-bottom:1px solid var(--fg-line)}
+body.in-project #adviser-chat-form>[data-upload-panel]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-height:min(720px,75dvh);margin:0;padding:0 0 16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;border-bottom:1px solid var(--fg-line)}
 /* ⓘ 的悬停说明：面板内部会滚动，说明画在 ⓘ 上方会被面板顶边裁掉，从 ⓘ 往右展开又可能超出面板右边；
    这里改成画在 ⓘ 所在这一行的下方、从这一行左边展开（宽度不超过这一行）。说明相对这一行定位，所以 ⓘ 本身不定位。 */
 body.in-project [data-upload-panel] .fg-up-head,body.in-project [data-upload-panel] .fg-up-entry-title{position:relative}
