@@ -416,7 +416,8 @@
     // 对话里只留一句引导和状态行（uploadTurn）；“必传文件传齐才能进行下一步”仍按上面的 prep / prepOnly 判断，没有材料项时退回原来的气泡。
     const upload=prep&&workId==='assembly'?window.PolicyMatch?.uploadTurn?.(task,lead)||'':'';
     // 2026-12-08：材料块改由 uploadTurn 放进智能体气泡，输入框卡不再放面板（uploadBox 置空）；data-upload 保留给拖拽上传。
-    const uploadBox='';
+    // 空态（什么都没传）：材料面板贴着输入框卡（Figma 89-10637，输入框被抬高）；有上传/核对后变成气泡里的区块版。
+    const uploadBox=upload&&window.PolicyMatch?.uploadIsSimple?.(task)?window.PolicyMatch.uploadPanel(task,workId):'';
     // 办理指引还没选政策：通用流程和“先选政策”放在同一张卡片里。
     const noPolicyGuide=workId==='guidance'&&!hasPolicy(task)&&!interpreting;
     const currentTaskBubble=collecting||interpreting||prepOnly?'':noPolicyGuide?consultationMarkup(task,workId,{...action,detail:answer(task,'',workId),multiline:true}):needsPolicy?consultationMarkup(task,workId,{route:'task',work:'match',label:'去选政策',detail:'选定要申报的政策后，我就能开始。没选之前可以先问我。'}):['profile','match','diagnosis','assembly','review'].includes(workId)?confirmationMarkup(task,workId):consultationMarkup(task,workId,action);

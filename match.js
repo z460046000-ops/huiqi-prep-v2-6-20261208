@@ -2002,7 +2002,9 @@
      这里只换外观；样式在 figma.css“上传资料”一节。 */
   // 收起的材料块（`${taskId}:${sourceId}`），只存在当前页面。
   const collapsedUploads = new Set();
-  const expandedUploads = new Set(); // 用户手动展开的材料（自动收起的反向记录，2026-12-08）
+  const expandedUploads = new Set();
+  const simpleUploads = new Map(); // taskId → 面板是否处于空态简版（空态面板贴输入框，2026-12-08 用户口径）
+  const uploadIsSimple = task => simpleUploads.get(task?.id) ?? true; // 用户手动展开的材料（自动收起的反向记录，2026-12-08）
   const uploadModes = new Map(); // `${taskId}:${sourceId}` → 'complete' | 'scattered' | 'bulk'（必填材料的准备方式，2026-12-08）
   const UPLOAD_DOC_ACCEPT = '.doc,.docx,.txt,.md,.htm,.html,.pdf,.jpg,.jpeg,.png', UPLOAD_MEDIA_ACCEPT = '.jpg,.jpeg,.png,.mp4,.mov';
   // ⓘ 里的话：只说要做什么。
@@ -2039,7 +2041,8 @@
     const parts = [ctx.required.length ? `${ctx.required.length}份必填文件` : '', ctx.optional.length ? `${ctx.optional.length}份选填文件` : ''].filter(Boolean).join('，');
     const text = `根据匹配的政策需要上传 ${ctx.materials.length} 个文件。麻烦您上传相关文件（${parts}），之后我来审核文件的匹配度。`;
     // 2026-12-08 用户口径：材料块是智能体对用户的回复，放在引导气泡里；输入框卡只留输入（拖文件到输入框仍按 data-upload 走批量上传）。
-    const panel = uploadPanel(task, 'assembly');
+    uploadPanel(task, 'assembly'); // 先算一次空态判定（写 simpleUploads），气泡里只在非空态时带面板
+    const panel = uploadIsSimple(task) ? '' : uploadPanel(task, 'assembly');
     return `<div class="fg-turn chat-prep-row fg-upload">${task.entry === 'assembly' ? '' : userBubble(task.company.name, 'assembly')}${processMarkup(false)}${lead ? assistantBubble('', lead) : ''}${assistantBubble(text, extra + panel, 'assembly')}${statusMarkup('正在询问用户')}</div>`;
   }
   // 文件图标：按扩展名分 PDF / Word / 文本 / 表格 / 图片视频（颜色见样式），类型写在图标里。
@@ -2143,6 +2146,7 @@
     // 什么都没传（没有已上传的、也没有核对中的）→ 89-10637 简版；否则区块/分组版。
     const touched = item => task.sources.some(source => source.id === (item.sourceId || item.id) && source.provided) || Boolean(fieldReviewFor(task.id, item.sourceId || item.id));
     const simple = ![...ctx.required, ...ctx.optional].some(touched);
+    simpleUploads.set(task.id, simple);
     const group = (key, title, items, meta) => items.length ? `<section class="fg-up-group${collapsedUploads.has(`${task.id}:${key}`) ? ' is-collapsed' : ''}" data-group="${key}"><header class="fg-up-group-head"><h4>${title}（${items.length} 项）</h4><span class="fg-up-group-meta">${meta}</span><button type="button" class="fg-up-group-fold" data-action="upload-group-fold" data-task="${id}" data-group="${key}" data-label="${title}" aria-expanded="${!collapsedUploads.has(`${task.id}:${key}`)}" aria-label="展开或收起${title}">${icon('chevron')}</button></header><div class="fg-up-group-body">${items.map((item, index) => uploadCard(task, item, key === 'required' ? index : -1)).join('')}</div></section>` : '';
     if (simple) return `<div class="fg-up is-simple" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}${ctx.required.map((item, index) => uploadCard(task, item, index, true)).join('')}${ctx.optional.map(item => uploadCard(task, item, -1, true)).join('')}</div>`;
     return `<div class="fg-up" data-panel data-upload-panel data-task="${id}" data-ready="${ready}" data-total="${ctx.required.length}">${assign}<section class="fg-up-section" aria-label="整理申报材料"><header class="fg-up-section-head"><div><h3>整理申报材料</h3><p>按清单逐项准备材料，已上传内容会自动保存</p></div><span class="fg-up-section-progress">必填 ${ready}/${ctx.required.length} 项已完成</span></header>${group('required', '项目申报材料', ctx.required, ready < ctx.required.length ? `必填 ${ctx.required.length - ready} 项未完成` : '已完成')}${group('optional', '补充材料', ctx.optional, `${done(ctx.optional)}/${ctx.optional.length} 完成`)}</section></div>`;
@@ -3402,5 +3406,5 @@
     };
   }
   window.PolicyRulesDebug = Object.freeze({ matchDebug, WEIGHTS, bureauOf, gateOf, judgeDemand, footerCopy });
-  window.PolicyMatch = Object.freeze({ startCompany, policyScore, statusOf, daysLeft, windowText, confOf, pickTranscript, policyCheckLead, guideSteps, userBubble, expiredNotice, pickComposer, prepOpen, policyFirstMarkup, policyCheckMarkup, policyCheckNote, guidanceCheckMarkup, resetPick, stepInfo, apiProfile, portraitRows, PORTRAIT_LABELS, companyNotFound, resetGuest, noTemplateNotice, fieldReviewFor, startFieldReview, dropFieldReview, fieldReviewHooks, fieldReviewHeadMarkup, fieldReviewStatsMarkup, quickIntakeMarkup, assemblyPicker, refreshMaterialReview, forgetUpload, closeDrawer, handleClick, intakeActive, intakeMarkup, matchChatMarkup, matchPending, openCount, composerAttach, questions, understanding, beginPortrait, portraitLoading, portraitEditing, portraitEditor, scoreText, scoreLine, openMaterialReview, reviewMaterial, materialAdvice, maskedHtml, companyRows, policyMetrics, finishHomeIntake, asking, askPanel, handleAskSubmit, uploadTurn, uploadPanel, uploadContext, bulkUpload, rememberUpload, adoptUploads, uploadsMarkup, isSourceBlocked, markSourceBlocked, clearSourceBlocked, forgetBlockedSources, interpretMarkup, interpretPicking, guestMarkup, guestAsk, finishGuest, applicationIntro, applicationNote, guidanceMarkup, guidanceDetail, policyDetail, versionReview });
+  window.PolicyMatch = Object.freeze({ startCompany, policyScore, statusOf, daysLeft, windowText, confOf, pickTranscript, policyCheckLead, guideSteps, userBubble, expiredNotice, pickComposer, prepOpen, policyFirstMarkup, policyCheckMarkup, policyCheckNote, guidanceCheckMarkup, resetPick, stepInfo, apiProfile, portraitRows, PORTRAIT_LABELS, companyNotFound, resetGuest, noTemplateNotice, uploadIsSimple, fieldReviewFor, startFieldReview, dropFieldReview, fieldReviewHooks, fieldReviewHeadMarkup, fieldReviewStatsMarkup, quickIntakeMarkup, assemblyPicker, refreshMaterialReview, forgetUpload, closeDrawer, handleClick, intakeActive, intakeMarkup, matchChatMarkup, matchPending, openCount, composerAttach, questions, understanding, beginPortrait, portraitLoading, portraitEditing, portraitEditor, scoreText, scoreLine, openMaterialReview, reviewMaterial, materialAdvice, maskedHtml, companyRows, policyMetrics, finishHomeIntake, asking, askPanel, handleAskSubmit, uploadTurn, uploadPanel, uploadContext, bulkUpload, rememberUpload, adoptUploads, uploadsMarkup, isSourceBlocked, markSourceBlocked, clearSourceBlocked, forgetBlockedSources, interpretMarkup, interpretPicking, guestMarkup, guestAsk, finishGuest, applicationIntro, applicationNote, guidanceMarkup, guidanceDetail, policyDetail, versionReview });
 })();
