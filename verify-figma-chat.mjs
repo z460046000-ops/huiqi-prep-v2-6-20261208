@@ -31,7 +31,7 @@ try {
   check('问题面板 4 行：企业类型 / 成长阶段 / 所在地区 / 所属行业', JSON.stringify(labels) === JSON.stringify(['企业类型', '成长阶段', '所在地区', '所属行业']), JSON.stringify(labels));
   const picked = await page.$$eval('[data-ask-panel] .fg-ask-chip[aria-pressed="true"]', nodes => nodes.map(node => `${node.dataset.key}=${node.dataset.value}`).sort());
   check('企业接口带出的 3 项默认选中（企业类型 / 地区 / 行业）', JSON.stringify(picked) === JSON.stringify(['entityType=有限责任公司', 'industry=先进制造', 'region=宁波市']), JSON.stringify(picked));
-  check('输入框不必填，placeholder 改成“可输入信息，AI自动匹配”', await page.$eval('#adviser-message', node => !node.required && node.placeholder) === '可输入信息，AI自动匹配');
+  check('输入框不必填，placeholder 改成“请输入信息，”', await page.$eval('#adviser-message', node => !node.required && node.placeholder) === '请输入信息，');
   check('画像卡标题后面有“已了解 X/总数”', /已了解 \d+\/\d+/.test(await text('.fg-portrait-title')));
   await page.screenshot({ path: `${OUT}check-02-信息收集.png` });
 
