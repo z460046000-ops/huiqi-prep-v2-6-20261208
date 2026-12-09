@@ -366,7 +366,7 @@ body::before { content:""; display:block; position:fixed; inset:0; z-index:-1; p
 .chat-switch-actions .button{white-space:nowrap}
 
 /* 问题面板里的万元数字（12-02 用户纠正为 6 项经营数据）；颜色、圆角沿用 figma.css 的变量 */
-body.in-project .fg-ask-numbers{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px;row-gap:8px;min-width:0}
+body.in-project .fg-ask-numbers{display:flex;flex-wrap:wrap;align-items:center;column-gap:40px;row-gap:8px;min-width:0}
 body.in-project .fg-ask-num{display:flex;align-items:center;gap:8px}
 body.in-project .fg-ask-num input{width:140px;height:32px;padding:0 12px;border:1px solid var(--fg-line,#e5e6eb);border-radius:var(--fg-r,8px);background:#fff;font-size:14px;color:var(--fg-ink,#1d2129)}
 body.in-project .fg-ask-num input:focus-visible{outline:2px solid var(--fg-blue,#1557e6);outline-offset:1px}
