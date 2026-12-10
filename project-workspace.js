@@ -112,7 +112,8 @@
     const routeButton=(destination,label,id='') => `<button type="button" class="text-button" data-route="${destination}" data-task="${E(task.id)}" data-work="${item.id}"${capabilities?' data-experts="1"':''}${id ? ` data-id="${E(id)}"` : ''}>${E(label)} ${I('arrow')}</button>`;
     const outputWork={interpret:'match',review:'assembly',diagnosis:'assembly',guidance:'guidance'}[item.id] || item.id;
     const outputs=[
-      {work:'match',title:'候选政策清单',route:'policy',id:policy?.public?task.policyId:'',ready:task.steps.match,detail:task.steps.match ? policy?.title || '查看适用条件与匹配依据' : '查找适用政策后生成'},
+      /* 2026-12-10：匹配完成就可点，副标题写清单规模，点开回到匹配结果；选定政策后副标题写已选的政策，点开进它的对照页。办理指引仍要选定政策后才有。 */
+      {...(() => { const matched = task.steps.match || task.intake?.matched === true, summary = matched ? window.PolicyMatch?.matchSummary?.(task) : null; return matched && !task.steps.match ? { work: 'match', title: '候选政策清单', route: 'task', id: '', ready: true, detail: summary ? `${summary.total} 项 · ${summary.open} 项正在申报` : '查看匹配结果' } : { work: 'match', title: '候选政策清单', route: 'policy', id: policy?.public ? task.policyId : '', ready: matched, detail: matched ? `已选：${policy?.title || '查看适用条件与匹配依据'}` : '查找适用政策后生成' }; })()},
       {work:'assembly',title:'申报材料',route:'version',id:currentMaterial?.id,ready:!!currentMaterial,detail:currentMaterial ? `V${currentMaterial.number} · ${currentMaterial.status==='confirmed'?'已确认':'待核对'}` : latest ? '材料有更新，查看时生成新版本' : '保存首版材料后生成'},
       {work:'guidance',title:'办理指引',route:'guidance',ready:task.steps.match,detail:task.steps.match ? '办理步骤与提交前检查' : '明确申报政策后查看'},
     ];

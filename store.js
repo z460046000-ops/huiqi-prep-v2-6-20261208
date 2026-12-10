@@ -56,7 +56,8 @@
     const answers = plain(value.answers) ? Object.fromEntries(Object.entries(value.answers).filter(([, answer]) => typeof answer === 'string').map(([key, answer]) => [text(key, '', 50), text(answer, '', 100)])) : {};
     const files = Array.isArray(value.files) ? value.files.filter(file => plain(file) && typeof file.name === 'string').slice(-20).map(file => ({ id: text(file.id, '', 100), name: text(file.name, '', 300), size: Number(file.size) || 0 })) : [];
     // followupDone：少于 3 条正在申报时的关键字段追问已经问过（每个任务只问一轮）。
-    return { stage: value.stage, answers, files, ...(value.followupDone === true ? { followupDone: true } : {}) };
+    // matched：问题面板发送、匹配已跑过（输出内容里的“候选政策清单”据此变为可点，2026-12-10）。
+    return { stage: value.stage, answers, files, ...(value.followupDone === true ? { followupDone: true } : {}), ...(value.matched === true ? { matched: true } : {}) };
   }
 
   function normalizeTask(value) {

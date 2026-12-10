@@ -2418,6 +2418,8 @@
     const item = policyMetrics(task, policy).find(entry => entry.interval && entry.straddle && !entry.unsure);
     return item ? `<div class="range-ask is-inline"><p>这项政策要求${rangeNeedText(item)}，您选的是「${esc(item.pick)}」，达到了吗？</p><div class="range-ask-actions">${rangeButtons(task, item, policy.id)}</div></div>` : '';
   }
+  /* 输出内容“候选政策清单”的副标题：共几项、几项正在申报。 */
+  const matchSummary = task => { const list = matchPolicies(factsOf(task)); return { total: list.length, open: list.filter(item => item.status === 'open').length }; };
   function resultMarkup(task) {
     // 查不到企业时，无命中卡片上面同样先提示核对企业名称（PRD 6.3 第 1、2 条）。
     if (noHit(factsOf(task))) return assistantBubble(noHitTitle(task), noHitCard(task, 'match'), 'match', true) + noHitRelaxed(task, 'match');
@@ -2659,7 +2661,7 @@
     return task;
   }
   function startMatch(task) {
-    const saved = setIntake(task, { stage: 'ready' });
+    const saved = setIntake(task, { stage: 'ready', matched: true });
     if (!saved) { window.PolicyUI.toast('资料未能保存，请重试。'); return; }
     S().confirmWork(task.id, 'profile');
     window.clearTimeout(state.timer);
@@ -3441,5 +3443,5 @@
     };
   }
   window.PolicyRulesDebug = Object.freeze({ matchDebug, WEIGHTS, bureauOf, gateOf, judgeDemand, footerCopy });
-  window.PolicyMatch = Object.freeze({ startCompany, policyScore, statusOf, daysLeft, windowText, confOf, pickTranscript, policyCheckLead, guideSteps, userBubble, expiredNotice, pickComposer, prepOpen, policyFirstMarkup, policyCheckMarkup, policyCheckNote, guidanceCheckMarkup, resetPick, stepInfo, apiProfile, portraitRows, PORTRAIT_LABELS, companyNotFound, resetGuest, noTemplateNotice, uploadIsSimple, uploadIsUntouched, fieldReviewFor, startFieldReview, dropFieldReview, fieldReviewHooks, fieldReviewHeadMarkup, fieldReviewStatsMarkup, quickIntakeMarkup, assemblyPicker, refreshMaterialReview, forgetUpload, closeDrawer, handleClick, intakeActive, intakeMarkup, matchChatMarkup, matchPending, openCount, composerAttach, questions, understanding, beginPortrait, portraitLoading, portraitEditing, portraitEditor, scoreText, scoreLine, openMaterialReview, reviewMaterial, materialAdvice, maskedHtml, companyRows, policyMetrics, finishHomeIntake, asking, askPanel, handleAskSubmit, uploadTurn, uploadPanel, uploadContext, bulkUpload, rememberUpload, adoptUploads, uploadsMarkup, isSourceBlocked, markSourceBlocked, clearSourceBlocked, forgetBlockedSources, interpretMarkup, interpretPicking, guestMarkup, guestAsk, finishGuest, applicationIntro, applicationNote, guidanceMarkup, guidanceDetail, policyDetail, versionReview });
+  window.PolicyMatch = Object.freeze({ startCompany, matchSummary, policyScore, statusOf, daysLeft, windowText, confOf, pickTranscript, policyCheckLead, guideSteps, userBubble, expiredNotice, pickComposer, prepOpen, policyFirstMarkup, policyCheckMarkup, policyCheckNote, guidanceCheckMarkup, resetPick, stepInfo, apiProfile, portraitRows, PORTRAIT_LABELS, companyNotFound, resetGuest, noTemplateNotice, uploadIsSimple, uploadIsUntouched, fieldReviewFor, startFieldReview, dropFieldReview, fieldReviewHooks, fieldReviewHeadMarkup, fieldReviewStatsMarkup, quickIntakeMarkup, assemblyPicker, refreshMaterialReview, forgetUpload, closeDrawer, handleClick, intakeActive, intakeMarkup, matchChatMarkup, matchPending, openCount, composerAttach, questions, understanding, beginPortrait, portraitLoading, portraitEditing, portraitEditor, scoreText, scoreLine, openMaterialReview, reviewMaterial, materialAdvice, maskedHtml, companyRows, policyMetrics, finishHomeIntake, asking, askPanel, handleAskSubmit, uploadTurn, uploadPanel, uploadContext, bulkUpload, rememberUpload, adoptUploads, uploadsMarkup, isSourceBlocked, markSourceBlocked, clearSourceBlocked, forgetBlockedSources, interpretMarkup, interpretPicking, guestMarkup, guestAsk, finishGuest, applicationIntro, applicationNote, guidanceMarkup, guidanceDetail, policyDetail, versionReview });
 })();
